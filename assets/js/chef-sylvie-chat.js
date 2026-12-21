@@ -49,6 +49,8 @@ width:42px;height:42px;border-radius:50%;font-size:17px;cursor:pointer;flex:none
 .cs-est{align-self:stretch;background:#fff;border:1px solid #d4af37;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}\
 .cs-est label{font-size:12.5px;font-weight:600;color:#6b5200;display:flex;flex-direction:column;gap:3px}\
 .cs-dishes{flex:0 0 auto;align-self:stretch;height:min(400px,58vh);display:flex;flex-direction:column;background:#fffdf6;border:2px solid #d4af37;border-radius:14px;box-shadow:0 4px 14px rgba(90,66,0,.18);overflow:hidden}\
+.cs-dishes-overlay{position:absolute;inset:0;z-index:30;background:#fffdf6;display:flex;flex-direction:column;border-radius:16px;overflow:hidden}\
+.cs-dishes-close{float:right;background:transparent;border:1.5px solid #f3d27a;color:#f3d27a;border-radius:999px;width:24px;height:24px;line-height:1;font-size:13px;cursor:pointer;font-family:inherit;padding:0}\
 .cs-dishes-head{background:#2b2103;color:#f3d27a;font-weight:700;font-size:13.5px;padding:10px 14px;flex:0 0 auto}\
 .cs-dishes-scroll{overflow-y:auto;flex:1;padding:10px 12px}\
 .cs-dish-cat{position:sticky;top:-10px;background:#3a2c05;color:#ffd968;font-weight:700;font-size:13.5px;padding:7px 10px;border-radius:8px;margin:12px 0 8px;z-index:1}\
@@ -160,11 +162,20 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
   var DISH_LIST_RE = /(liste|voir|affiche|montre|donne).*(plats|menu|carte)|quels plats|vos plats|le menu complet|la carte des plats/i;
   function showDishList() {
     addMsg("Voici la liste complète de nos plats, par catégorie. Touchez un plat et je vous le présente en détail 👇", 'bot');
-    var card = document.createElement('div');
-    card.className = 'cs-dishes';
+    var overlay = document.createElement('div');
+    overlay.className = 'cs-dishes-overlay';
     var head = document.createElement('div');
     head.className = 'cs-dishes-head';
-    head.textContent = '🍽️ Nos 62 plats — touchez un plat pour le découvrir';
+    var title = document.createElement('span');
+    title.textContent = '🍽️ Nos 62 plats — touchez un plat pour le découvrir';
+    var closeBtn = document.createElement('button');
+    closeBtn.type = 'button';
+    closeBtn.className = 'cs-dishes-close';
+    closeBtn.textContent = '✕';
+    closeBtn.setAttribute('aria-label', 'Fermer la liste des plats');
+    closeBtn.addEventListener('click', function () { overlay.remove(); });
+    head.appendChild(title);
+    head.appendChild(closeBtn);
     var scroll = document.createElement('div');
     scroll.className = 'cs-dishes-scroll';
     scroll.textContent = 'Chargement des plats…';
@@ -172,20 +183,15 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
     hint.className = 'cs-dishes-hint';
     hint.textContent = '▼ Faites défiler pour voir les 62 plats ▼';
     scroll.addEventListener('scroll', function () { hint.style.opacity = scroll.scrollTop > 10 ? '0' : '1'; });
-    card.appendChild(head);
-    card.appendChild(scroll);
-    card.appendChild(hint);
-    body.appendChild(card);
-    function scrollToCardTop() {
-      var delta = card.getBoundingClientRect().top - body.getBoundingClientRect().top;
-      body.scrollTop += delta - 6;
-    }
-    scrollToCardTop();
+    overlay.appendChild(head);
+    overlay.appendChild(scroll);
+    overlay.appendChild(hint);
+    panel.appendChild(overlay);
     function render(data) {
       scroll.innerHTML = '';
       var total = 0;
       (data.categories || []).forEach(function (cat) { total += (cat.elements || []).length; });
-      head.textContent = '🍽️ Nos ' + total + ' plats — touchez un plat pour le découvrir';
+      title.textContent = '🍽️ Nos ' + total + ' plats — touchez un plat pour le découvrir';
       (data.categories || []).forEach(function (cat) {
         var h = document.createElement('div');
         h.className = 'cs-dish-cat';
@@ -196,11 +202,10 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
           b.type = 'button';
           b.className = 'cs-dish-btn';
           b.textContent = el.nom;
-          b.addEventListener('click', function () { ask('Parle-moi de ce plat : ' + el.nom); });
+          b.addEventListener('click', function () { overlay.remove(); ask('Parle-moi de ce plat : ' + el.nom); });
           scroll.appendChild(b);
         });
       });
-      requestAnimationFrame(scrollToCardTop);
     }
     fetch('data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
       fetch('https://arabesquetraiteur.com/data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
