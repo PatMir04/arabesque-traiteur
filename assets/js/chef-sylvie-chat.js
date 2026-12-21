@@ -159,7 +159,7 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
   var history = [];
   var DISH_LIST_RE = /(liste|voir|affiche|montre|donne).*(plats|menu|carte)|quels plats|vos plats|le menu complet|la carte des plats/i;
   function showDishList() {
-    addMsg("Voici la liste complète de nos plats, par catégorie. Touchez un plat et je vous le présente en détail 👇", 'bot', true);
+    addMsg("Voici la liste complète de nos plats, par catégorie. Touchez un plat et je vous le présente en détail 👇", 'bot');
     var card = document.createElement('div');
     card.className = 'cs-dishes';
     var head = document.createElement('div');
@@ -200,7 +200,7 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
           scroll.appendChild(b);
         });
       });
-      scrollToCardTop();
+      requestAnimationFrame(scrollToCardTop);
     }
     fetch('data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
       fetch('https://arabesquetraiteur.com/data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
