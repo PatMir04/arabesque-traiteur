@@ -176,7 +176,11 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
     card.appendChild(scroll);
     card.appendChild(hint);
     body.appendChild(card);
-    body.scrollTop = body.scrollHeight;
+    function scrollToCardTop() {
+      var delta = card.getBoundingClientRect().top - body.getBoundingClientRect().top;
+      body.scrollTop += delta - 6;
+    }
+    scrollToCardTop();
     function render(data) {
       scroll.innerHTML = '';
       var total = 0;
@@ -196,7 +200,7 @@ right:calc(14px + env(safe-area-inset-right));bottom:calc(14px + env(safe-area-i
           scroll.appendChild(b);
         });
       });
-      body.scrollTop = body.scrollHeight;
+      scrollToCardTop();
     }
     fetch('data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
       fetch('https://arabesquetraiteur.com/data/menu.json').then(function (r) { return r.json(); }).then(render).catch(function () {
